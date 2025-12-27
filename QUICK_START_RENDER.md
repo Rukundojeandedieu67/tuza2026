@@ -63,26 +63,27 @@ Click "Create Web Service" and wait for deployment (5-10 minutes)
 
 ### 9. Create Superuser (After First Deploy)
 
-**Option A: Via Render Shell** (if available)
+**Option A: Via Render Shell** (Recommended)
 1. Go to your service → "Shell"
-2. Run: `python manage.py createsuperuser`
+2. Run: `python manage.py createsuperuser_custom`
+3. Follow the interactive prompts
 
-**Option B: Via Script**
-1. Add to environment variables:
+**Option B: Via Environment Variables**
+1. Add to environment variables in Render:
    ```
    ADMIN_USERNAME=admin
    ADMIN_EMAIL=admin@example.com
    ADMIN_PASSWORD=your-secure-password
+   ADMIN_PHONE=+250788000000
+   ADMIN_ROLE=village_leader
    ```
-2. Temporarily add to build.sh:
-   ```bash
-   python create_superuser.py
-   ```
-3. Redeploy, then remove the line
+2. In Render Shell, run: `python manage.py create_superuser_simple`
 
-**Option C: Via Django Admin** (if you can access)
-- Visit: `https://your-app.onrender.com/admin/`
-- Use the admin interface
+**Option C: Standalone Script**
+1. Set environment variables (same as Option B)
+2. In Render Shell, run: `python create_superuser.py`
+
+**📖 For detailed instructions, see `CREATE_SUPERUSER_GUIDE.md`**
 
 ### 10. Access Your App
 - **App URL**: `https://irondo-rwanda.onrender.com`
