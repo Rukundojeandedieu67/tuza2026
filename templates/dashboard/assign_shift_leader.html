@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+
+{% block title %}Assign Shift Leader - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Assign Shift Leader</h2>
+    <p>Patrol: {{ patrol.site.name }} - {{ patrol.date }}</p>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="shift_leader">Select Shift Leader *</label>
+        <select name="shift_leader" id="shift_leader" required>
+            <option value="">Select Shift Leader</option>
+            {% for leader in shift_leaders %}
+                <option value="{{ leader.id }}">{{ leader.username }} ({{ leader.phone_number }})</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Assign</button>
+        <a href="{% url 'patrol_detail' patrol.id %}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+

@@ -1,0 +1,118 @@
+{% extends 'base.html' %}
+
+{% block title %}Admin Dashboard - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>Admin Dashboard</h2>
+    <p>Welcome, {{ user.username }} - System Administrator</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Patrols</h3>
+        <p class="stat-number">{{ total_patrols }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Pending Assignments</h3>
+        <p class="stat-number">{{ pending_patrols }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Pending Reports</h3>
+        <p class="stat-number">{{ pending_reports }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Recent Reports</h3>
+        <p class="stat-number">{{ reports.count }}</p>
+    </div>
+</div>
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3>Recent Patrols</h3>
+        <a href="{% url 'patrol_list' %}" class="btn btn-primary">View All Patrols</a>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Village</th>
+                <th>Site</th>
+                <th>Date</th>
+                <th>Shift Leader</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patrol in patrols %}
+            <tr>
+                <td>{{ patrol.village.name }}</td>
+                <td>{{ patrol.site.name }}</td>
+                <td>{{ patrol.date }}</td>
+                <td>{{ patrol.shift_leader.username|default:"Unassigned" }}</td>
+                <td><span class="badge badge-{{ patrol.status }}">{{ patrol.get_status_display }}</span></td>
+                <td>
+                    <a href="{% url 'patrol_detail' patrol.id %}" class="btn btn-sm">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No patrols found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3>Recent Reports</h3>
+        <a href="{% url 'report_list' %}" class="btn btn-primary">View All Reports</a>
+    </div>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Patrol</th>
+                <th>Village</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Level</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+            <tr>
+                <td>{{ report.patrol.site.name }}</td>
+                <td>{{ report.patrol.village.name }}</td>
+                <td>{{ report.patrol.date }}</td>
+                <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
+                <td>{{ report.current_level|title }}</td>
+                <td>
+                    <a href="{% url 'report_detail' report.id %}" class="btn btn-sm">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No reports found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3>Quick Links</h3>
+    </div>
+    <div class="quick-links">
+        <a href="{% url 'patrol_list' %}" class="btn">All Patrols</a>
+        <a href="{% url 'report_list' %}" class="btn">All Reports</a>
+        <a href="{% url 'analytics' %}" class="btn">Analytics</a>
+        <a href="{% url 'audit_logs' %}" class="btn">Audit Logs</a>
+        <a href="/admin/" class="btn">Django Admin</a>
+    </div>
+</div>
+{% endblock %}
+

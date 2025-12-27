@@ -1,0 +1,47 @@
+services:
+  - type: web
+    name: irondo-rwanda
+    env: python
+    plan: free
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn irondo_rwanda.wsgi:application"
+    envVars:
+      - key: DJANGO_ENV
+        value: production
+      - key: PYTHON_VERSION
+        value: 3.11.0
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      - key: ALLOWED_HOSTS
+        sync: false
+      - key: DB_ENGINE
+        value: django.db.backends.postgresql
+      - key: DB_NAME
+        fromDatabase:
+          name: irondo-db
+          property: database
+      - key: DB_USER
+        fromDatabase:
+          name: irondo-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: irondo-db
+          property: password
+      - key: DB_HOST
+        fromDatabase:
+          name: irondo-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: irondo-db
+          property: port
+
+databases:
+  - name: irondo-db
+    plan: free
+    databaseName: irondo_rwanda
+    user: irondo_user
+

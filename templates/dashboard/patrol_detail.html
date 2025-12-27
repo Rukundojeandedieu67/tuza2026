@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}Patrol Details - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Patrol Details</h2>
+    <a href="{% url 'patrol_list' %}" class="btn">Back to Patrols</a>
+</div>
+
+<div class="detail-card">
+    <h3>{{ patrol.site.name }}</h3>
+    <div class="detail-info">
+        <p><strong>Date:</strong> {{ patrol.date }}</p>
+        <p><strong>Time:</strong> {{ patrol.start_time }} - {{ patrol.end_time }}</p>
+        <p><strong>Village:</strong> {{ patrol.village.name }}</p>
+        <p><strong>Shift Leader:</strong> {{ patrol.shift_leader.username|default:"Unassigned" }}</p>
+        <p><strong>Status:</strong> <span class="badge badge-{{ patrol.status }}">{{ patrol.get_status_display }}</span></p>
+        <p><strong>Created By:</strong> {{ patrol.created_by.username }}</p>
+    </div>
+    
+    {% if can_assign_leader %}
+        <a href="{% url 'assign_shift_leader' patrol.id %}" class="btn btn-primary">Assign Shift Leader</a>
+    {% endif %}
+    
+    {% if can_mark_attendance %}
+        <a href="{% url 'attendance_view' patrol.id %}" class="btn btn-primary">Mark Attendance</a>
+    {% endif %}
+    
+    {% if can_submit_report %}
+        <a href="{% url 'submit_report' patrol.id %}" class="btn btn-success">Submit Report</a>
+    {% elif report %}
+        <a href="{% url 'report_detail' report.id %}" class="btn">View Report</a>
+    {% endif %}
+</div>
+
+<div class="detail-section">
+    <h3>Assigned Members</h3>
+    <ul>
+        {% for member in patrol.members.all %}
+            <li>{{ member.username }} ({{ member.phone_number }})</li>
+        {% endfor %}
+    </ul>
+</div>
+
+{% if attendances %}
+<div class="detail-section">
+    <h3>Attendance</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Status</th>
+                <th>Marked By</th>
+                <th>Marked At</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attendance in attendances %}
+            <tr>
+                <td>{{ attendance.member.username }}</td>
+                <td><span class="badge badge-{{ attendance.status }}">{{ attendance.get_status_display }}</span></td>
+                <td>{{ attendance.marked_by.username|default:"-" }}</td>
+                <td>{{ attendance.marked_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+
+{% if report %}
+<div class="detail-section">
+    <h3>Report</h3>
+    <p><strong>Status:</strong> {{ report.get_status_display }}</p>
+    <p><strong>Current Level:</strong> {{ report.current_level|title }}</p>
+    <a href="{% url 'report_detail' report.id %}" class="btn">View Report</a>
+</div>
+{% endif %}
+{% endblock %}
+

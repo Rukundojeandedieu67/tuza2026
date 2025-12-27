@@ -1,0 +1,53 @@
+{% extends 'base.html' %}
+
+{% block title %}Audit Logs - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Audit Logs</h2>
+</div>
+
+<div class="filters">
+    <form method="get" class="filter-form">
+        <select name="action">
+            <option value="">All Actions</option>
+            <option value="create_patrol" {% if request.GET.action == 'create_patrol' %}selected{% endif %}>Create Patrol</option>
+            <option value="assign_shift_leader" {% if request.GET.action == 'assign_shift_leader' %}selected{% endif %}>Assign Shift Leader</option>
+            <option value="mark_attendance" {% if request.GET.action == 'mark_attendance' %}selected{% endif %}>Mark Attendance</option>
+            <option value="submit_report" {% if request.GET.action == 'submit_report' %}selected{% endif %}>Submit Report</option>
+            <option value="approve_report" {% if request.GET.action == 'approve_report' %}selected{% endif %}>Approve Report</option>
+        </select>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>User</th>
+            <th>Action</th>
+            <th>Model</th>
+            <th>Details</th>
+            <th>IP Address</th>
+            <th>Timestamp</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for log in logs %}
+        <tr>
+            <td>{{ log.user.username|default:"System" }}</td>
+            <td>{{ log.get_action_display }}</td>
+            <td>{{ log.model_name }}</td>
+            <td>{{ log.details|truncatewords:10 }}</td>
+            <td>{{ log.ip_address|default:"-" }}</td>
+            <td>{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No audit logs found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+

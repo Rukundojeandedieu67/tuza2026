@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Create Patrol - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Create New Patrol</h2>
+    <a href="{% url 'patrol_list' %}" class="btn">Back to Patrols</a>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="site">Patrol Site *</label>
+        <select name="site" id="site" required>
+            <option value="">Select Site</option>
+            {% for site in sites %}
+                <option value="{{ site.id }}">{{ site.name }}</option>
+            {% endfor %}
+        </select>
+    </div>
+    
+    <div class="form-group">
+        <label for="date">Date *</label>
+        <input type="date" name="date" id="date" required>
+    </div>
+    
+    <div class="form-row">
+        <div class="form-group">
+            <label for="start_time">Start Time *</label>
+            <input type="time" name="start_time" id="start_time" required>
+        </div>
+        <div class="form-group">
+            <label for="end_time">End Time *</label>
+            <input type="time" name="end_time" id="end_time" required>
+        </div>
+    </div>
+    
+    <div class="form-group">
+        <label>Members *</label>
+        <div class="checkbox-group">
+            {% for member in members %}
+                <label class="checkbox-label">
+                    <input type="checkbox" name="members" value="{{ member.id }}">
+                    {{ member.username }} ({{ member.phone_number }})
+                </label>
+            {% endfor %}
+        </div>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Create Patrol</button>
+        <a href="{% url 'patrol_list' %}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+

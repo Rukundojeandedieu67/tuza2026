@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+
+{% block title %}Village Leader Dashboard - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>Village Leader Dashboard</h2>
+    <p>Welcome, {{ user.username }} - {{ user.location.name }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Patrols</h3>
+        <p class="stat-number">{{ total_patrols }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Pending Assignments</h3>
+        <p class="stat-number">{{ pending_patrols }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Recent Reports</h3>
+        <p class="stat-number">{{ reports.count }}</p>
+    </div>
+</div>
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3>Recent Patrols</h3>
+        <a href="{% url 'patrol_create' %}" class="btn btn-primary">Create New Patrol</a>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Site</th>
+                <th>Date</th>
+                <th>Shift Leader</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patrol in patrols %}
+            <tr>
+                <td>{{ patrol.site.name }}</td>
+                <td>{{ patrol.date }}</td>
+                <td>{{ patrol.shift_leader.username|default:"Unassigned" }}</td>
+                <td><span class="badge badge-{{ patrol.status }}">{{ patrol.get_status_display }}</span></td>
+                <td>
+                    <a href="{% url 'patrol_detail' patrol.id %}" class="btn btn-sm">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No patrols found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="dashboard-section">
+    <h3>Recent Reports</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Patrol</th>
+                <th>Date</th>
+                <th>Status</th>
+                <th>Level</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+            <tr>
+                <td>{{ report.patrol.site.name }}</td>
+                <td>{{ report.patrol.date }}</td>
+                <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
+                <td>{{ report.current_level|title }}</td>
+                <td>
+                    <a href="{% url 'report_detail' report.id %}" class="btn btn-sm">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No reports found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IRONDO RWANDA - System Design</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header>
+        <div class="container">
+            <h1>IRONDO RWANDA</h1>
+            <p class="subtitle">Community Patrol Management System - System Design</p>
+        </div>
+    </header>
+
+    <nav class="sticky-nav">
+        <div class="container">
+            <ul>
+                <li><a href="#overview">Overview</a></li>
+                <li><a href="#architecture">Architecture</a></li>
+                <li><a href="#roles">User Roles</a></li>
+                <li><a href="#workflows">Workflows</a></li>
+                <li><a href="#data-flow">Data Flow</a></li>
+                <li><a href="#components">Components</a></li>
+                <li><a href="#tech-stack">Tech Stack</a></li>
+            </ul>
+        </div>
+    </nav>
+
+    <main class="container">
+        <!-- Overview Section -->
+        <section id="overview" class="section">
+            <h2>System Overview</h2>
+            <div class="card">
+                <p>IRONDO RWANDA is a comprehensive Django-based system for digitizing real Irondo community patrol operations in Rwanda. The system provides both USSD interface for basic phones and a web dashboard for leaders.</p>
+                
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="icon">📱</div>
+                        <h3>USSD Interface</h3>
+                        <p>Accessible via basic phones for all Irondo members</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">💻</div>
+                        <h3>Web Dashboard</h3>
+                        <p>Modern interface for Village, Cell, Sector, and District Leaders</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">🔐</div>
+                        <h3>Role-Based Access</h3>
+                        <p>Strict permissions based on user roles</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="icon">📊</div>
+                        <h3>Audit Logging</h3>
+                        <p>Complete audit trail for all system actions</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Architecture Section -->
+        <section id="architecture" class="section">
+            <h2>System Architecture</h2>
+            <div class="card">
+                <div class="architecture-diagram">
+                    <div class="layer">
+                        <h3>Presentation Layer</h3>
+                        <div class="layer-items">
+                            <div class="item">USSD Interface</div>
+                            <div class="item">Web Dashboard</div>
+                            <div class="item">REST API</div>
+                        </div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer">
+                        <h3>Application Layer</h3>
+                        <div class="layer-items">
+                            <div class="item">Django Views</div>
+                            <div class="item">USSD Handlers</div>
+                            <div class="item">API Serializers</div>
+                            <div class="item">Permissions</div>
+                        </div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer">
+                        <h3>Business Logic Layer</h3>
+                        <div class="layer-items">
+                            <div class="item">Models</div>
+                            <div class="item">Services</div>
+                            <div class="item">Validators</div>
+                        </div>
+                    </div>
+                    <div class="arrow">↓</div>
+                    <div class="layer">
+                        <h3>Data Layer</h3>
+                        <div class="layer-items">
+                            <div class="item">PostgreSQL Database</div>
+                            <div class="item">Audit Logs</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- User Roles Section -->
+        <section id="roles" class="section">
+            <h2>User Roles & Responsibilities</h2>
+            <div class="roles-grid">
+                <div class="role-card" data-role="member">
+                    <div class="role-header">
+                        <h3>Irondo Member</h3>
+                        <span class="badge badge-member">Member</span>
+                    </div>
+                    <div class="role-content">
+                        <h4>Responsibilities:</h4>
+                        <ul>
+                            <li>View upcoming patrols</li>
+                            <li>View attendance history</li>
+                            <li>Participate in patrols</li>
+                        </ul>
+                        <h4>Access:</h4>
+                        <ul>
+                            <li>USSD Interface</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="role-card" data-role="shift_leader">
+                    <div class="role-header">
+                        <h3>Shift Leader</h3>
+                        <span class="badge badge-leader">Leader</span>
+                    </div>
+                    <div class="role-content">
+                        <h4>Responsibilities:</h4>
+                        <ul>
+                            <li>Mark attendance for members</li>
+                            <li>Submit patrol reports</li>
+                            <li>View assigned patrols</li>
+                        </ul>
+                        <h4>Access:</h4>
+                        <ul>
+                            <li>USSD Interface</li>
+                            <li>Web Dashboard</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="role-card" data-role="village_leader">
+                    <div class="role-header">
+                        <h3>Village Leader</h3>
+                        <span class="badge badge-village">Village</span>
+                    </div>
+                    <div class="role-content">
+                        <h4>Responsibilities:</h4>
+                        <ul>
+                            <li>Create patrols</li>
+                            <li>Assign shift leaders</li>
+                            <li>View patrols and reports</li>
+                            <li>Approve/return reports</li>
+                        </ul>
+                        <h4>Access:</h4>
+                        <ul>
+                            <li>USSD Interface</li>
+                            <li>Web Dashboard</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div class="role-card" data-role="higher_leader">
+                    <div class="role-header">
+                        <h3>Cell/Sector/District Leader</h3>
+                        <span class="badge badge-higher">Higher</span>
+                    </div>
+                    <div class="role-content">
+                        <h4>Responsibilities:</h4>
+                        <ul>
+                            <li>Review reports from lower levels</li>
+                            <li>Approve or return reports</li>
+                            <li>View analytics and audit logs</li>
+                        </ul>
+                        <h4>Access:</h4>
+                        <ul>
+                            <li>Web Dashboard</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Workflows Section -->
+        <section id="workflows" class="section">
+            <h2>Key Workflows</h2>
+            
+            <div class="workflow-card">
+                <h3>Patrol Creation Workflow</h3>
+                <div class="workflow-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Village Leader Creates Patrol</h4>
+                            <p>Selects site, date, time, and members</p>
+                        </div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Assign Shift Leader</h4>
+                            <p>Village Leader assigns a shift leader to the patrol</p>
+                        </div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Patrol Scheduled</h4>
+                            <p>Patrol status: Scheduled</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-card">
+                <h3>Attendance & Reporting Workflow</h3>
+                <div class="workflow-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Shift Leader Marks Attendance</h4>
+                            <p>Marks each member as Present/Absent/Late/Excused</p>
+                        </div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Submit Report</h4>
+                            <p>Shift Leader submits patrol report with observations</p>
+                        </div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Report Escalation</h4>
+                            <p>Village → Cell → Sector → District</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="workflow-card">
+                <h3>Report Approval Workflow</h3>
+                <div class="workflow-steps">
+                    <div class="step">
+                        <div class="step-number">1</div>
+                        <div class="step-content">
+                            <h4>Review Report</h4>
+                            <p>Leader reviews report at their level</p>
+                        </div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="step">
+                        <div class="step-number">2</div>
+                        <div class="step-content">
+                            <h4>Decision</h4>
+                            <p>Approve (escalate) or Return (for correction)</p>
+                        </div>
+                    </div>
+                    <div class="step-arrow">→</div>
+                    <div class="step">
+                        <div class="step-number">3</div>
+                        <div class="step-content">
+                            <h4>Action</h4>
+                            <p>If approved: escalate to next level<br>If returned: send back with comments</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Data Flow Section -->
+        <section id="data-flow" class="section">
+            <h2>Data Flow Diagram</h2>
+            <div class="card">
+                <div class="data-flow-diagram">
+                    <div class="flow-group">
+                        <div class="flow-node user-node">User</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node interface-node">USSD/Web Interface</div>
+                        <div class="flow-arrow">→</div>
+                        <div class="flow-node api-node">Django Views/API</div>
+                    </div>
+                    <div class="flow-branch">
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-node model-node">Models</div>
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-node db-node">Database</div>
+                    </div>
+                    <div class="flow-branch">
+                        <div class="flow-arrow">↓</div>
+                        <div class="flow-node audit-node">Audit Log</div>
+                    </div>
+                </div>
+
+                <div class="data-entities">
+                    <h3>Core Data Entities</h3>
+                    <div class="entity-grid">
+                        <div class="entity-card">
+                            <h4>User</h4>
+                            <ul>
+                                <li>username</li>
+                                <li>phone_number</li>
+                                <li>role</li>
+                                <li>location</li>
+                            </ul>
+                        </div>
+                        <div class="entity-card">
+                            <h4>Location</h4>
+                            <ul>
+                                <li>name</li>
+                                <li>level (District/Sector/Cell/Village)</li>
+                                <li>parent</li>
+                                <li>code</li>
+                            </ul>
+                        </div>
+                        <div class="entity-card">
+                            <h4>Patrol</h4>
+                            <ul>
+                                <li>village</li>
+                                <li>site</li>
+                                <li>date, start_time, end_time</li>
+                                <li>shift_leader</li>
+                                <li>members</li>
+                                <li>status</li>
+                            </ul>
+                        </div>
+                        <div class="entity-card">
+                            <h4>Attendance</h4>
+                            <ul>
+                                <li>patrol</li>
+                                <li>member</li>
+                                <li>status</li>
+                                <li>marked_by</li>
+                                <li>marked_at</li>
+                            </ul>
+                        </div>
+                        <div class="entity-card">
+                            <h4>PatrolReport</h4>
+                            <ul>
+                                <li>patrol</li>
+                                <li>observations</li>
+                                <li>incidents</li>
+                                <li>actions_taken</li>
+                                <li>status</li>
+                                <li>current_level</li>
+                            </ul>
+                        </div>
+                        <div class="entity-card">
+                            <h4>AuditLog</h4>
+                            <ul>
+                                <li>user</li>
+                                <li>action</li>
+                                <li>model_name</li>
+                                <li>object_id</li>
+                                <li>details</li>
+                                <li>created_at</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Components Section -->
+        <section id="components" class="section">
+            <h2>System Components</h2>
+            <div class="components-grid">
+                <div class="component-card">
+                    <h3>Core App</h3>
+                    <ul>
+                        <li>Models (User, Location, Patrol, etc.)</li>
+                        <li>Serializers (REST API)</li>
+                        <li>Permissions (Role-based)</li>
+                        <li>Admin Interface</li>
+                    </ul>
+                </div>
+                <div class="component-card">
+                    <h3>USSD App</h3>
+                    <ul>
+                        <li>USSD Handler</li>
+                        <li>Menu Routing</li>
+                        <li>Role-based Menus</li>
+                        <li>Session Management</li>
+                    </ul>
+                </div>
+                <div class="component-card">
+                    <h3>Dashboard App</h3>
+                    <ul>
+                        <li>Web Views</li>
+                        <li>Templates</li>
+                        <li>Authentication</li>
+                        <li>Analytics</li>
+                    </ul>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tech Stack Section -->
+        <section id="tech-stack" class="section">
+            <h2>Technology Stack</h2>
+            <div class="tech-grid">
+                <div class="tech-category">
+                    <h3>Backend</h3>
+                    <div class="tech-items">
+                        <span class="tech-badge">Django 6.0</span>
+                        <span class="tech-badge">Django REST Framework</span>
+                        <span class="tech-badge">PostgreSQL</span>
+                        <span class="tech-badge">Python 3.8+</span>
+                    </div>
+                </div>
+                <div class="tech-category">
+                    <h3>Frontend</h3>
+                    <div class="tech-items">
+                        <span class="tech-badge">HTML5</span>
+                        <span class="tech-badge">CSS3</span>
+                        <span class="tech-badge">JavaScript</span>
+                        <span class="tech-badge">Django Templates</span>
+                    </div>
+                </div>
+                <div class="tech-category">
+                    <h3>Integration</h3>
+                    <div class="tech-items">
+                        <span class="tech-badge">USSD Gateway</span>
+                        <span class="tech-badge">REST API</span>
+                        <span class="tech-badge">CORS Headers</span>
+                    </div>
+                </div>
+                <div class="tech-category">
+                    <h3>Security</h3>
+                    <div class="tech-items">
+                        <span class="tech-badge">Role-Based Access</span>
+                        <span class="tech-badge">Audit Logging</span>
+                        <span class="tech-badge">CSRF Protection</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <div class="container">
+            <p>&copy; 2024 IRONDO RWANDA - Community Patrol Management System</p>
+        </div>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
+

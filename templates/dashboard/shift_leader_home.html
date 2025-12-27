@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Shift Leader Dashboard - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>Shift Leader Dashboard</h2>
+    <p>Welcome, {{ user.username }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Assigned Patrols</h3>
+        <p class="stat-number">{{ assigned_patrols.count }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Pending Reports</h3>
+        <p class="stat-number">{{ pending_reports }}</p>
+    </div>
+</div>
+
+<div class="dashboard-section">
+    <h3>My Assigned Patrols</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Site</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patrol in assigned_patrols %}
+            <tr>
+                <td>{{ patrol.site.name }}</td>
+                <td>{{ patrol.date }}</td>
+                <td>{{ patrol.start_time }} - {{ patrol.end_time }}</td>
+                <td><span class="badge badge-{{ patrol.status }}">{{ patrol.get_status_display }}</span></td>
+                <td>
+                    <a href="{% url 'patrol_detail' patrol.id %}" class="btn btn-sm">View</a>
+                    {% if patrol.status != 'completed' %}
+                        <a href="{% url 'attendance_view' patrol.id %}" class="btn btn-sm btn-primary">Mark Attendance</a>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No assigned patrols.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

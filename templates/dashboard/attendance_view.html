@@ -1,0 +1,69 @@
+{% extends 'base.html' %}
+
+{% block title %}Mark Attendance - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Mark Attendance - {{ patrol.site.name }}</h2>
+    <p>Date: {{ patrol.date }}</p>
+</div>
+
+{% if can_mark %}
+<form method="post" action="{% url 'mark_attendance' patrol.id %}" class="form">
+    {% csrf_token %}
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Member</th>
+                <th>Phone</th>
+                <th>Status</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attendance in attendances %}
+            <tr>
+                <td>{{ attendance.member.username }}</td>
+                <td>{{ attendance.member.phone_number }}</td>
+                <td>
+                    <select name="attendance" required>
+                        <option value="{{ attendance.member.id }}-present" {% if attendance.status == 'present' %}selected{% endif %}>Present</option>
+                        <option value="{{ attendance.member.id }}-absent" {% if attendance.status == 'absent' %}selected{% endif %}>Absent</option>
+                        <option value="{{ attendance.member.id }}-late" {% if attendance.status == 'late' %}selected{% endif %}>Late</option>
+                        <option value="{{ attendance.member.id }}-excused" {% if attendance.status == 'excused' %}selected{% endif %}>Excused</option>
+                    </select>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-primary">Save Attendance</button>
+        <a href="{% url 'patrol_detail' patrol.id %}" class="btn">Cancel</a>
+    </div>
+</form>
+{% else %}
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Member</th>
+            <th>Status</th>
+            <th>Marked By</th>
+            <th>Marked At</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for attendance in attendances %}
+        <tr>
+            <td>{{ attendance.member.username }}</td>
+            <td><span class="badge badge-{{ attendance.status }}">{{ attendance.get_status_display }}</span></td>
+            <td>{{ attendance.marked_by.username|default:"-" }}</td>
+            <td>{{ attendance.marked_at|date:"Y-m-d H:i" }}</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endif %}
+{% endblock %}
+

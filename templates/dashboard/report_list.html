@@ -1,0 +1,54 @@
+{% extends 'base.html' %}
+
+{% block title %}Reports - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Reports</h2>
+</div>
+
+<div class="filters">
+    <form method="get" class="filter-form">
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="draft" {% if request.GET.status == 'draft' %}selected{% endif %}>Draft</option>
+            <option value="submitted" {% if request.GET.status == 'submitted' %}selected{% endif %}>Submitted</option>
+            <option value="approved_district" {% if request.GET.status == 'approved_district' %}selected{% endif %}>Approved</option>
+            <option value="returned" {% if request.GET.status == 'returned' %}selected{% endif %}>Returned</option>
+        </select>
+        <button type="submit" class="btn">Filter</button>
+    </form>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Patrol</th>
+            <th>Date</th>
+            <th>Submitted By</th>
+            <th>Status</th>
+            <th>Current Level</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for report in reports %}
+        <tr>
+            <td>{{ report.patrol.site.name }}</td>
+            <td>{{ report.patrol.date }}</td>
+            <td>{{ report.submitted_by.username }}</td>
+            <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
+            <td>{{ report.current_level|title }}</td>
+            <td>
+                <a href="{% url 'report_detail' report.id %}" class="btn btn-sm">View</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No reports found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+

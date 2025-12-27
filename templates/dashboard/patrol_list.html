@@ -1,0 +1,58 @@
+{% extends 'base.html' %}
+
+{% block title %}Patrols - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Patrols</h2>
+    {% if user.role == 'village_leader' %}
+        <a href="{% url 'patrol_create' %}" class="btn btn-primary">Create New Patrol</a>
+    {% endif %}
+</div>
+
+<div class="filters">
+    <form method="get" class="filter-form">
+        <select name="status">
+            <option value="">All Statuses</option>
+            <option value="scheduled" {% if request.GET.status == 'scheduled' %}selected{% endif %}>Scheduled</option>
+            <option value="in_progress" {% if request.GET.status == 'in_progress' %}selected{% endif %}>In Progress</option>
+            <option value="completed" {% if request.GET.status == 'completed' %}selected{% endif %}>Completed</option>
+        </select>
+        <input type="date" name="date_from" value="{{ request.GET.date_from }}" placeholder="From Date">
+        <input type="date" name="date_to" value="{{ request.GET.date_to }}" placeholder="To Date">
+        <button type="submit" class="btn">Filter</button>
+    </form>
+</div>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Site</th>
+            <th>Date</th>
+            <th>Time</th>
+            <th>Shift Leader</th>
+            <th>Status</th>
+            <th>Actions</th>
+        </tr>
+    </thead>
+    <tbody>
+        {% for patrol in patrols %}
+        <tr>
+            <td>{{ patrol.site.name }}</td>
+            <td>{{ patrol.date }}</td>
+            <td>{{ patrol.start_time }} - {{ patrol.end_time }}</td>
+            <td>{{ patrol.shift_leader.username|default:"Unassigned" }}</td>
+            <td><span class="badge badge-{{ patrol.status }}">{{ patrol.get_status_display }}</span></td>
+            <td>
+                <a href="{% url 'patrol_detail' patrol.id %}" class="btn btn-sm">View</a>
+            </td>
+        </tr>
+        {% empty %}
+        <tr>
+            <td colspan="6">No patrols found.</td>
+        </tr>
+        {% endfor %}
+    </tbody>
+</table>
+{% endblock %}
+

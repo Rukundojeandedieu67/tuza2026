@@ -1,0 +1,108 @@
+{% extends 'base.html' %}
+
+{% block title %}Member Dashboard - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>Member Dashboard</h2>
+    <p>Welcome, {{ user.username }} - {{ user.get_role_display }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Upcoming Patrols</h3>
+        <p class="stat-number">{{ upcoming_patrols.count }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Attendance</h3>
+        <p class="stat-number">{{ total_attendance }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Present Count</h3>
+        <p class="stat-number">{{ present_count }}</p>
+    </div>
+    {% if total_attendance > 0 %}
+    <div class="stat-card">
+        <h3>Attendance Rate</h3>
+        <p class="stat-number">{% widthratio present_count total_attendance 100 %}%</p>
+    </div>
+    {% endif %}
+</div>
+
+<div class="dashboard-section">
+    <div class="section-header">
+        <h3>Upcoming Patrols</h3>
+        <a href="{% url 'patrol_list' %}" class="btn btn-primary">View All Patrols</a>
+    </div>
+    
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Site</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patrol in upcoming_patrols %}
+            <tr>
+                <td>{{ patrol.site.name }}</td>
+                <td>{{ patrol.date }}</td>
+                <td>{{ patrol.start_time }} - {{ patrol.end_time }}</td>
+                <td><span class="badge badge-{{ patrol.status }}">{{ patrol.get_status_display }}</span></td>
+                <td>
+                    <a href="{% url 'patrol_detail' patrol.id %}" class="btn btn-sm">View Details</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="5">No upcoming patrols assigned.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<div class="dashboard-section">
+    <h3>Recent Patrols (Last 30 Days)</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Site</th>
+                <th>Date</th>
+                <th>Time</th>
+                <th>Status</th>
+                <th>My Attendance</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for patrol in recent_patrols %}
+            <tr>
+                <td>{{ patrol.site.name }}</td>
+                <td>{{ patrol.date }}</td>
+                <td>{{ patrol.start_time }} - {{ patrol.end_time }}</td>
+                <td><span class="badge badge-{{ patrol.status }}">{{ patrol.get_status_display }}</span></td>
+                <td>
+                    {% if patrol.user_attendance %}
+                        <span class="badge badge-{{ patrol.user_attendance.status }}">{{ patrol.user_attendance.get_status_display }}</span>
+                    {% else %}
+                        <span class="badge">Not Marked</span>
+                    {% endif %}
+                </td>
+                <td>
+                    <a href="{% url 'patrol_detail' patrol.id %}" class="btn btn-sm">View Details</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No recent patrols found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

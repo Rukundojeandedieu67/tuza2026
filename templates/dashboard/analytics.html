@@ -1,0 +1,49 @@
+{% extends 'base.html' %}
+
+{% block title %}Analytics - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Analytics Dashboard</h2>
+</div>
+
+<div class="filters">
+    <form method="get" class="filter-form">
+        <input type="date" name="date_from" value="{{ date_from }}">
+        <input type="date" name="date_to" value="{{ date_to }}">
+        <button type="submit" class="btn">Filter</button>
+    </form>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Total Patrols</h3>
+        <p class="stat-number">{{ total_patrols }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Completed Patrols</h3>
+        <p class="stat-number">{{ completed_patrols }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Attendance</h3>
+        <p class="stat-number">{{ total_attendance }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Present</h3>
+        <p class="stat-number">{{ present_count }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Absent</h3>
+        <p class="stat-number">{{ absent_count }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Reports</h3>
+        <p class="stat-number">{{ total_reports }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Approved Reports</h3>
+        <p class="stat-number">{{ approved_reports }}</p>
+    </div>
+</div>
+{% endblock %}
+

@@ -1,0 +1,65 @@
+{% extends 'base.html' %}
+
+{% block title %}Report Details - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Report Details</h2>
+    <a href="{% url 'report_list' %}" class="btn">Back to Reports</a>
+</div>
+
+<div class="detail-card">
+    <h3>Patrol: {{ patrol.site.name }}</h3>
+    <div class="detail-info">
+        <p><strong>Date:</strong> {{ patrol.date }}</p>
+        <p><strong>Submitted By:</strong> {{ report.submitted_by.username }}</p>
+        <p><strong>Status:</strong> <span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></p>
+        <p><strong>Current Level:</strong> {{ report.current_level|title }}</p>
+        <p><strong>Submitted At:</strong> {{ report.submitted_at|date:"Y-m-d H:i" }}</p>
+    </div>
+</div>
+
+<div class="detail-section">
+    <h3>Observations</h3>
+    <p>{{ report.observations|linebreaks }}</p>
+</div>
+
+{% if report.incidents %}
+<div class="detail-section">
+    <h3>Incidents</h3>
+    <p>{{ report.incidents|linebreaks }}</p>
+</div>
+{% endif %}
+
+{% if report.actions_taken %}
+<div class="detail-section">
+    <h3>Actions Taken</h3>
+    <p>{{ report.actions_taken|linebreaks }}</p>
+</div>
+{% endif %}
+
+{% if report.returned_comments %}
+<div class="detail-section alert alert-warning">
+    <h3>Return Comments</h3>
+    <p>{{ report.returned_comments|linebreaks }}</p>
+</div>
+{% endif %}
+
+<div class="detail-actions">
+    {% if can_submit %}
+        <a href="{% url 'submit_report' report.id %}" class="btn btn-primary">Submit Report</a>
+    {% endif %}
+    
+    {% if can_approve %}
+        <form method="post" action="{% url 'approve_report' report.id %}" style="display: inline;">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-success">Approve</button>
+        </form>
+    {% endif %}
+    
+    {% if can_return %}
+        <a href="{% url 'return_report' report.id %}" class="btn btn-warning">Return for Correction</a>
+    {% endif %}
+</div>
+{% endblock %}
+

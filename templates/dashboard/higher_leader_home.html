@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ user.get_role_display }} Dashboard - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="dashboard-header">
+    <h2>{{ user.get_role_display }} Dashboard</h2>
+    <p>Welcome, {{ user.username }} - {{ user.location.name }}</p>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <h3>Pending Approvals</h3>
+        <p class="stat-number">{{ pending_approvals }}</p>
+    </div>
+    <div class="stat-card">
+        <h3>Total Reports</h3>
+        <p class="stat-number">{{ reports.count }}</p>
+    </div>
+</div>
+
+<div class="dashboard-section">
+    <h3>Reports Pending Review</h3>
+    <table class="data-table">
+        <thead>
+            <tr>
+                <th>Patrol</th>
+                <th>Date</th>
+                <th>Submitted By</th>
+                <th>Status</th>
+                <th>Current Level</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for report in reports %}
+            <tr>
+                <td>{{ report.patrol.site.name }}</td>
+                <td>{{ report.patrol.date }}</td>
+                <td>{{ report.submitted_by.username }}</td>
+                <td><span class="badge badge-{{ report.status }}">{{ report.get_status_display }}</span></td>
+                <td>{{ report.current_level|title }}</td>
+                <td>
+                    <a href="{% url 'report_detail' report.id %}" class="btn btn-sm">View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="6">No reports found.</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
+

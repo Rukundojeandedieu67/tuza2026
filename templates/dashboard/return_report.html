@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+
+{% block title %}Return Report - IRONDO RWANDA{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h2>Return Report for Correction</h2>
+    <p>Report: {{ report.patrol.site.name }} - {{ report.patrol.date }}</p>
+</div>
+
+<form method="post" class="form">
+    {% csrf_token %}
+    
+    <div class="form-group">
+        <label for="comments">Comments *</label>
+        <textarea name="comments" id="comments" rows="5" required placeholder="Explain why this report is being returned..."></textarea>
+    </div>
+    
+    <div class="form-actions">
+        <button type="submit" class="btn btn-warning">Return Report</button>
+        <a href="{% url 'report_detail' report.id %}" class="btn">Cancel</a>
+    </div>
+</form>
+{% endblock %}
+
