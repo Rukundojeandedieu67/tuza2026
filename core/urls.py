@@ -1,4 +1,3 @@
-from django.urls import path
 from rest_framework import routers
 from . import views
 
@@ -9,6 +8,5 @@ router.register(r'attendance', views.AttendanceViewSet)
 router.register(r'reports', views.PatrolReportViewSet)
 
 urlpatterns = [
-    path('health/', views.health_check, name='health_check'),
 ] + router.urls
 
