@@ -1,34 +1,32 @@
 FROM python:3.11-slim
 
-# Set environment variables
-ENV PYTHONDONTWRITEBYTECODE=1
-ENV PYTHONUNBUFFERED=1
-ENV DJANGO_ENV=production
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    DJANGO_ENV=production
 
-# Set work directory
 WORKDIR /app
 
-# Install system dependencies
-RUN apt-get update && apt-get install -y \
-    postgresql-client \
-    && rm -rf /var/lib/apt/lists/*
+RUN apt-get update \
+    && apt-get install --no-install-recommends -y libgomp1 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system app \
+    && useradd --system --gid app --create-home app
 
-# Install Python dependencies
-COPY requirements.txt /app/
+COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
-# Copy project
-COPY . /app/
+COPY --chown=app:app . .
+RUN mkdir -p /app/staticfiles /app/media /app/logs \
+    && chown -R app:app /app/staticfiles /app/media /app/logs
 
-# Create necessary directories
-RUN mkdir -p /app/staticfiles /app/media /app/logs
+USER app
 
-# Collect static files
-RUN python manage.py collectstatic --noinput || true
+RUN SECRET_KEY=build-only-secret-key \
+    DEBUG=False \
+    ALLOWED_HOSTS=localhost \
+    python manage.py collectstatic --noinput
 
-# Expose port
 EXPOSE 8000
 
-# Run gunicorn
 CMD ["gunicorn", "--config", "gunicorn_config.py", "irondo_rwanda.wsgi:application"]
-

@@ -1,4 +1,6 @@
 from rest_framework import serializers
+from rest_framework.permissions import SAFE_METHODS
+from .authorization import has_role
 from .models import Location, Patrol, Attendance, PatrolReport, User
 
 
@@ -29,6 +31,24 @@ class PatrolSerializer(serializers.ModelSerializer):
         fields = ['id', 'village', 'village_name', 'site', 'site_name', 'date', 'start_time', 
                   'end_time', 'shift_leader', 'shift_leader_name', 'members', 'members_list',
                   'created_by', 'created_by_name', 'status', 'created_at', 'updated_at']
+
+    def to_representation(self, instance):
+        data = super().to_representation(instance)
+        request = self.context.get('request')
+        user = getattr(request, 'user', None)
+        if (
+            request is not None
+            and request.method in SAFE_METHODS
+            and has_role(user, 'member')
+        ):
+            members = list(instance.members.filter(pk=user.pk))
+            data['members'] = [member.pk for member in members]
+            data['members_list'] = UserSerializer(
+                members,
+                many=True,
+                context=self.context,
+            ).data
+        return data
 
 
 class AttendanceSerializer(serializers.ModelSerializer):

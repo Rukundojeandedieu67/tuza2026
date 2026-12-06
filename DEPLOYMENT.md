@@ -9,6 +9,41 @@ This guide covers deploying the IRONDO RWANDA application to a production enviro
 - Nginx (for reverse proxy)
 - SSL certificate (Let's Encrypt recommended)
 - Domain name configured
+- Docker Engine and the Docker Compose plugin (for the container deployment below)
+
+## Docker deployment
+
+The production image runs Django with Gunicorn as a non-root user. Compose starts
+PostgreSQL and the application; static files are served by WhiteNoise. Terminate
+HTTPS at a managed ingress or a host-level reverse proxy, forward the original
+`Host` and `X-Forwarded-Proto` headers, and proxy requests to `127.0.0.1:8000`.
+
+1. Copy `.env.docker.example` to `.env`. Set a unique `SECRET_KEY`, a strong
+   `DB_PASSWORD`, your public hostname in `ALLOWED_HOSTS`, and its HTTPS origin
+   in `CSRF_TRUSTED_ORIGINS`. Keep `.env` out of source control.
+2. Build the image and start PostgreSQL:
+
+   ```sh
+   docker compose build
+   docker compose up -d db
+   ```
+
+3. Apply database migrations, then start the application:
+
+   ```sh
+   docker compose run --rm web python manage.py migrate --noinput
+   docker compose up -d web
+   docker compose ps
+   ```
+
+   The application listens on `127.0.0.1:8000` by default. Change `APP_PORT`
+   in `.env` if the host reverse proxy uses a different local port. The
+   `/health/` endpoint is used by the container health check.
+
+The PostgreSQL data is stored in the `postgres_data` volume and uploaded media
+in `media_data`. Back up these volumes as part of your deployment operations.
+After deploying a new image, run the migration command above before starting
+the updated application. To inspect logs, use `docker compose logs -f web`.
 
 ## Quick Start
 
